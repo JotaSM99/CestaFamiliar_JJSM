@@ -1,58 +1,88 @@
 package com.JoseJavierSanchezM.cestafamiliar
 
 import android.os.Bundle
+import android.util.Patterns
 import android.view.View
+import android.widget.Toast
+import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.JoseJavierSanchezM.cestafamiliar.databinding.ActivityCrearcuentaBinding
+import com.JoseJavierSanchezM.cestafamiliar.uistate.RegistroUiEvent
+import com.JoseJavierSanchezM.cestafamiliar.uistate.RegistroUiState
 
-// Pantalla para registrar una nueva cuenta de usuario
+// Pantalla para registrar una nueva cuenta con RegistroUiState y eventos doOnTextChanged
 class CrearCuentaFragment : Fragment(R.layout.activity_crearcuenta) {
 
     private var _binding: ActivityCrearcuentaBinding? = null
     private val binding get() = _binding!!
 
+    // Estado de la interfaz de Registro
+    private var uiState = RegistroUiState()
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = ActivityCrearcuentaBinding.bind(view)
 
+        // Eventos doOnTextChanged para actualizar el estado al cambiar letras en los campos
+        binding.etNombre.doOnTextChanged { text, _, _, _ ->
+            onEvent(RegistroUiEvent.NombreChanged(text?.toString() ?: ""))
+        }
+
+        binding.etEmail.doOnTextChanged { text, _, _, _ ->
+            onEvent(RegistroUiEvent.EmailChanged(text?.toString() ?: ""))
+        }
+
+        binding.etPassword.doOnTextChanged { text, _, _, _ ->
+            onEvent(RegistroUiEvent.PasswordChanged(text?.toString() ?: ""))
+        }
+
         binding.btnRegistrarse.setOnClickListener {
-            val nombre = binding.etNombre.text?.toString()?.trim()
-            val email = binding.etEmail.text?.toString()?.trim()
-            val password = binding.etPassword.text?.toString()?.trim()
+            onEvent(RegistroUiEvent.Submit)
+        }
+    }
 
-            var hasError = false
-
-            // Comprobamos que el nombre no esté vacío
-            if (nombre.isNullOrEmpty()) {
-                binding.tilNombre.error = "Campo obligatorio"
-                hasError = true
-            } else {
+    // Procesa los eventos del usuario
+    private fun onEvent(event: RegistroUiEvent) {
+        when (event) {
+            is RegistroUiEvent.NombreChanged -> {
+                uiState = uiState.copy(nombre = event.nombre, nombreError = null)
                 binding.tilNombre.error = null
             }
-
-            // Comprobamos que el email no esté vacío
-            if (email.isNullOrEmpty()) {
-                binding.tilEmail.error = "Campo obligatorio"
-                hasError = true
-            } else {
+            is RegistroUiEvent.EmailChanged -> {
+                uiState = uiState.copy(email = event.email, emailError = null)
                 binding.tilEmail.error = null
             }
-
-            // Comprobamos que la contraseña no esté vacía
-            if (password.isNullOrEmpty()) {
-                binding.tilPassword.error = "Campo obligatorio"
-                hasError = true
-            } else {
+            is RegistroUiEvent.PasswordChanged -> {
+                uiState = uiState.copy(password = event.password, passwordError = null)
                 binding.tilPassword.error = null
             }
+            RegistroUiEvent.Submit -> {
+                val esNombreValido = validarNombre(uiState.nombre)
+                val esEmailValido = validarEmail(uiState.email)
+                val esPasswordValida = validarPassword(uiState.password)
 
-            // Si todos los campos son válidos, pasamos a la pantalla principal
-            if (!hasError) {
-                findNavController().navigate(R.id.action_crearCuentaFragment_to_homeFragment)
+                if (esNombreValido && esEmailValido && esPasswordValida) {
+                    uiState = uiState.copy(isRegistroSuccessful = true)
+                    findNavController().navigate(R.id.action_crearCuentaFragment_to_homeFragment)
+                } else {
+                    val errorMsg = "Por favor, completa correctamente los campos obligatorios"
+                    if (!esNombreValido) binding.tilNombre.error = "Nombre requerido"
+                    if (!esEmailValido) binding.tilEmail.error = "Email no válido"
+                    if (!esPasswordValida) binding.tilPassword.error = "Mínimo 4 caracteres"
+                    Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
+
+    // Funciones de validación
+    fun validarNombre(nombre: String): Boolean = nombre.trim().isNotEmpty()
+
+    fun validarEmail(email: String): Boolean =
+        email.trim().isNotEmpty() && Patterns.EMAIL_ADDRESS.matcher(email).matches()
+
+    fun validarPassword(password: String): Boolean = password.trim().length >= 4
 
     override fun onDestroyView() {
         super.onDestroyView()
