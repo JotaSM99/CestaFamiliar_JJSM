@@ -9,18 +9,22 @@ import android.widget.Toast
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.JoseJavierSanchezM.cestafamiliar.adapter.ProductoAdapter
-import com.JoseJavierSanchezM.cestafamiliar.data.ProductoProvider
 import com.JoseJavierSanchezM.cestafamiliar.databinding.FragmentHomeBinding
+import com.JoseJavierSanchezM.cestafamiliar.viewmodel.ProductoViewModel
 
-// Pantalla principal que muestra la lista de productos y gestiona el menú de opciones
+// Pantalla principal que muestra la lista de productos mediante MVVM (ViewModel) y gestiona el menú de opciones
 class ListFragment : Fragment(R.layout.fragment_home) {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
+
+    // Instancia del ViewModel siguiendo la arquitectura MVVM
+    private val viewModel: ProductoViewModel by viewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -48,13 +52,18 @@ class ListFragment : Fragment(R.layout.fragment_home) {
             }
         }, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
-        // Inicializamos y configuramos el RecyclerView
+        // Inicializamos el RecyclerView
         binding.rvProductos.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvProductos.adapter = ProductoAdapter(ProductoProvider.listaProductos) { producto ->
-            val bundle = Bundle().apply {
-                putSerializable("producto", producto)
+
+        // Observamos los datos expuestos por el ViewModel (MVVM)
+        viewModel.productos.observe(viewLifecycleOwner) { listaProductos ->
+            binding.rvProductos.adapter = ProductoAdapter(listaProductos) { producto ->
+                viewModel.seleccionarProducto(producto)
+                val bundle = Bundle().apply {
+                    putSerializable("producto", producto)
+                }
+                findNavController().navigate(R.id.action_homeFragment_to_detalleProductoFragment, bundle)
             }
-            findNavController().navigate(R.id.action_homeFragment_to_detalleProductoFragment, bundle)
         }
     }
 
