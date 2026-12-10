@@ -19,5 +19,6 @@
     <string name="link_olvidaste_pass">Forgot your password?</string>
     <string name="error_credenciales">Invalid email or password</string>
     <string name="menu_info">About</string>
+    <string name="menu_limpiar_cesta">Reset basket</string>
     <string name="menu_logout">Log out</string>
 </resources>
