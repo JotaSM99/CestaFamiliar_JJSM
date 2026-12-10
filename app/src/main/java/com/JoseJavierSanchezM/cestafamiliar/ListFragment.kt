@@ -17,13 +17,13 @@ import com.JoseJavierSanchezM.cestafamiliar.adapter.ProductoAdapter
 import com.JoseJavierSanchezM.cestafamiliar.databinding.FragmentHomeBinding
 import com.JoseJavierSanchezM.cestafamiliar.viewmodel.ProductoViewModel
 
-// Pantalla principal que muestra la lista de productos mediante MVVM (ViewModel) y gestiona el menú de opciones
+// Pantalla principal que muestra los productos en tiempo real cargados desde Room Database
 class ListFragment : Fragment(R.layout.fragment_home) {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
-    // Instancia del ViewModel siguiendo la arquitectura MVVM
+    // ViewModel que conecta con Room Database mediante la arquitectura MVVM
     private val viewModel: ProductoViewModel by viewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -40,7 +40,12 @@ class ListFragment : Fragment(R.layout.fragment_home) {
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
                 return when (menuItem.itemId) {
                     R.id.action_info -> {
-                        Toast.makeText(requireContext(), "CestaFamiliar v1.0 - Aplicación de Compras", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), "CestaFamiliar v1.0 - Con persistencia Room", Toast.LENGTH_SHORT).show()
+                        true
+                    }
+                    R.id.action_limpiar_cesta -> {
+                        viewModel.eliminarTodosLosProductos()
+                        Toast.makeText(requireContext(), "Cesta de la compra restablecida", Toast.LENGTH_SHORT).show()
                         true
                     }
                     R.id.action_logout -> {
@@ -55,7 +60,7 @@ class ListFragment : Fragment(R.layout.fragment_home) {
         // Inicializamos el RecyclerView
         binding.rvProductos.layoutManager = LinearLayoutManager(requireContext())
 
-        // Observamos los datos expuestos por el ViewModel (MVVM)
+        // Observamos los productos persistidos en la base de datos Room en tiempo real
         viewModel.productos.observe(viewLifecycleOwner) { listaProductos ->
             binding.rvProductos.adapter = ProductoAdapter(listaProductos) { producto ->
                 viewModel.seleccionarProducto(producto)

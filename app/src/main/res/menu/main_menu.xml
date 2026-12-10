@@ -9,6 +9,12 @@
         app:showAsAction="ifRoom" />
 
     <item
+        android:id="@+id/action_limpiar_cesta"
+        android:icon="@android:drawable/ic_menu_delete"
+        android:title="@string/menu_limpiar_cesta"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_logout"
         android:icon="@android:drawable/ic_lock_power_off"
         android:title="@string/menu_logout"
