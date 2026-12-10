@@ -42,7 +42,7 @@ class CrearCuentaFragment : Fragment(R.layout.activity_crearcuenta) {
         }
     }
 
-    // Procesa los eventos del usuario
+    // Procesa los eventos del usuario - TODO
     private fun onEvent(event: RegistroUiEvent) {
         when (event) {
             is RegistroUiEvent.NombreChanged -> {
