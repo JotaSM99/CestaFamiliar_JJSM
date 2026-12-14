@@ -10,26 +10,37 @@ import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.JoseJavierSanchezM.cestafamiliar.adapter.ProductoAdapter
+import com.JoseJavierSanchezM.cestafamiliar.data.ProductoProvider
 import com.JoseJavierSanchezM.cestafamiliar.databinding.FragmentHomeBinding
-import com.JoseJavierSanchezM.cestafamiliar.viewmodel.ProductoViewModel
+import com.JoseJavierSanchezM.cestafamiliar.model.Producto
 
-// Pantalla principal que muestra los productos en tiempo real cargados desde Room Database
+// Pantalla principal que muestra la lista de productos de la cesta de la compra
 class ListFragment : Fragment(R.layout.fragment_home) {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
-    // ViewModel que conecta con Room Database mediante la arquitectura MVVM
-    private val viewModel: ProductoViewModel by viewModels()
+    private var listaCompleta: List<Producto> = ProductoProvider.listaProductos
+    private lateinit var adapter: ProductoAdapter
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentHomeBinding.bind(view)
+
+        // Configuración inicial del adaptador y del RecyclerView
+        adapter = ProductoAdapter(listaCompleta) { producto ->
+            val bundle = Bundle().apply {
+                putSerializable("producto", producto)
+            }
+            findNavController().navigate(R.id.action_homeFragment_to_detalleProductoFragment, bundle)
+        }
+
+        binding.rvProductos.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvProductos.adapter = adapter
 
         // Configuración del menú de opciones mediante MenuHost
         val menuHost: MenuHost = requireActivity()
@@ -37,7 +48,7 @@ class ListFragment : Fragment(R.layout.fragment_home) {
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
                 menuInflater.inflate(R.menu.main_menu, menu)
 
-                // Configuración del SearchView para filtrar la lista en tiempo real como en el ejemplo
+                // Configuración del SearchView para filtrar la lista en tiempo real
                 val searchItem = menu.findItem(R.id.action_search)
                 val searchView = searchItem?.actionView as? SearchView
 
@@ -45,7 +56,7 @@ class ListFragment : Fragment(R.layout.fragment_home) {
                     override fun onQueryTextSubmit(query: String?): Boolean = false
 
                     override fun onQueryTextChange(newText: String?): Boolean {
-                        viewModel.filtrarProductos(newText ?: "")
+                        filtrarProductos(newText ?: "")
                         return true
                     }
                 })
@@ -54,11 +65,11 @@ class ListFragment : Fragment(R.layout.fragment_home) {
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
                 return when (menuItem.itemId) {
                     R.id.action_info -> {
-                        Toast.makeText(requireContext(), "CestaFamiliar v1.0 - Con persistencia Room", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), "CestaFamiliar v1.0 - Aplicación de Compras", Toast.LENGTH_SHORT).show()
                         true
                     }
                     R.id.action_limpiar_cesta -> {
-                        viewModel.eliminarTodosLosProductos()
+                        actualizarLista(emptyList())
                         Toast.makeText(requireContext(), "Cesta de la compra restablecida", Toast.LENGTH_SHORT).show()
                         true
                     }
@@ -70,19 +81,26 @@ class ListFragment : Fragment(R.layout.fragment_home) {
                 }
             }
         }, viewLifecycleOwner, Lifecycle.State.RESUMED)
+    }
 
-        // Inicializamos el RecyclerView
-        binding.rvProductos.layoutManager = LinearLayoutManager(requireContext())
-
-        // Observamos los productos persistidos en la base de datos Room en tiempo real
-        viewModel.productos.observe(viewLifecycleOwner) { listaProductos ->
-            binding.rvProductos.adapter = ProductoAdapter(listaProductos) { producto ->
-                viewModel.seleccionarProducto(producto)
-                val bundle = Bundle().apply {
-                    putSerializable("producto", producto)
-                }
-                findNavController().navigate(R.id.action_homeFragment_to_detalleProductoFragment, bundle)
+    private fun filtrarProductos(query: String) {
+        val listaFiltrada = if (query.isEmpty()) {
+            listaCompleta
+        } else {
+            listaCompleta.filter {
+                it.nombre.contains(query, ignoreCase = true) ||
+                it.categoria.contains(query, ignoreCase = true)
             }
+        }
+        actualizarLista(listaFiltrada)
+    }
+
+    private fun actualizarLista(nuevaLista: List<Producto>) {
+        binding.rvProductos.adapter = ProductoAdapter(nuevaLista) { producto ->
+            val bundle = Bundle().apply {
+                putSerializable("producto", producto)
+            }
+            findNavController().navigate(R.id.action_homeFragment_to_detalleProductoFragment, bundle)
         }
     }
 
