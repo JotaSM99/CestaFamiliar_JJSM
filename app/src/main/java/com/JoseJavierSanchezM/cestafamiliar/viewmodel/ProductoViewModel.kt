@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.map
+import androidx.lifecycle.switchMap
 import androidx.lifecycle.viewModelScope
 import com.JoseJavierSanchezM.cestafamiliar.data.ProductoProvider
 import com.JoseJavierSanchezM.cestafamiliar.data.ProductoRepository
@@ -16,7 +18,21 @@ import kotlinx.coroutines.launch
 class ProductoViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository: ProductoRepository
-    val productos: LiveData<List<Producto>>
+    private val queryFiltro = MutableLiveData<String>("")
+
+    // Lista de productos filtrada en tiempo real según el texto introducido en el SearchView
+    val productos: LiveData<List<Producto>> = queryFiltro.switchMap { query ->
+        if (query.isNullOrEmpty()) {
+            repository.todosLosProductos
+        } else {
+            repository.todosLosProductos.map { lista ->
+                lista.filter {
+                    it.nombre.contains(query, ignoreCase = true) ||
+                    it.categoria.contains(query, ignoreCase = true)
+                }
+            }
+        }
+    }
 
     private val _productoSeleccionado = MutableLiveData<Producto?>()
     val productoSeleccionado: LiveData<Producto?> get() = _productoSeleccionado
@@ -24,7 +40,6 @@ class ProductoViewModel(application: Application) : AndroidViewModel(application
     init {
         val productoDao = AppDatabase.getDatabase(application).productoDao()
         repository = ProductoRepository(productoDao)
-        productos = repository.todosLosProductos
 
         // Poblamos la base de datos inicial con los productos de prueba si está vacía
         inicializarDatosSiEsNecesario()
@@ -34,6 +49,10 @@ class ProductoViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch(Dispatchers.IO) {
             repository.insertarListaInicial(ProductoProvider.listaProductos)
         }
+    }
+
+    fun filtrarProductos(query: String) {
+        queryFiltro.value = query
     }
 
     fun seleccionarProducto(producto: Producto) {
