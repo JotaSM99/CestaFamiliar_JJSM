@@ -18,7 +18,7 @@ import com.JoseJavierSanchezM.cestafamiliar.data.ProductoProvider
 import com.JoseJavierSanchezM.cestafamiliar.databinding.FragmentHomeBinding
 import com.JoseJavierSanchezM.cestafamiliar.model.Producto
 
-// Pantalla principal que muestra la lista de productos de la cesta de la compra
+// Pantalla principal que muestra la lista de productos y gestiona el boton flotante FAB
 class ListFragment : Fragment(R.layout.fragment_home) {
 
     private var _binding: FragmentHomeBinding? = null
@@ -41,6 +41,11 @@ class ListFragment : Fragment(R.layout.fragment_home) {
 
         binding.rvProductos.layoutManager = LinearLayoutManager(requireContext())
         binding.rvProductos.adapter = adapter
+
+        // Evento del Botón Flotante FAB para añadir producto a la cesta
+        binding.fabAgregarProducto.setOnClickListener {
+            Toast.makeText(requireContext(), "Añadir nuevo producto a la cesta", Toast.LENGTH_SHORT).show()
+        }
 
         // Configuración del menú de opciones mediante MenuHost
         val menuHost: MenuHost = requireActivity()

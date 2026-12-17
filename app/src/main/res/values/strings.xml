@@ -18,6 +18,7 @@
     <string name="btn_acceder">Acceder</string>
     <string name="btn_enviar_enlace">Enviar enlace</string>
     <string name="btn_enviar_mensaje">Enviar mensaje</string>
+    <string name="btn_agregar_producto">Añadir producto</string>
     <string name="btn_invitado">Entrar como invitado (modo local)</string>
     <string name="btn_volver">Volver</string>
     <string name="label_descripcion">Descripción:</string>

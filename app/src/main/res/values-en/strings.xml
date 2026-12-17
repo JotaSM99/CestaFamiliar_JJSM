@@ -18,6 +18,7 @@
     <string name="btn_acceder">Sign in</string>
     <string name="btn_enviar_enlace">Send link</string>
     <string name="btn_enviar_mensaje">Send message</string>
+    <string name="btn_agregar_producto">Add product</string>
     <string name="btn_invitado">Continue as guest (local mode)</string>
     <string name="btn_volver">Back</string>
     <string name="label_descripcion">Description:</string>
