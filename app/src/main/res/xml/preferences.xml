@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="Ajustes Generales">
+
+        <SwitchPreferenceCompat
+            app:key="pref_notificaciones"
+            app:title="Notificaciones"
+            app:summary="Recibir recordatorios y ofertas de compras"
+            app:defaultValue="true" />
+
+        <SwitchPreferenceCompat
+            app:key="pref_modo_oscuro"
+            app:title="Modo Oscuro"
+            app:summary="Usar tema oscuro en toda la aplicación"
+            app:defaultValue="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Usuario">
+
+        <EditTextPreference
+            app:key="pref_nombre_usuario"
+            app:title="Nombre de usuario"
+            app:summary="Nombre mostrado en el perfil"
+            app:dialogTitle="Introduce tu nombre"
+            app:defaultValue="Usuario CestaFamiliar" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

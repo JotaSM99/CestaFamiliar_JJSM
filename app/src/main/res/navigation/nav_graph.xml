@@ -82,4 +82,9 @@
         android:label="@string/title_detalle_producto"
         tools:layout="@layout/fragment_detalle_producto" />
 
+    <fragment
+        android:id="@+id/preferencesFragment"
+        android:name="com.JoseJavierSanchezM.cestafamiliar.PreferencesFragment"
+        android:label="@string/title_ajustes" />
+
 </navigation>
