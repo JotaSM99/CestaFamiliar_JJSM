@@ -5,14 +5,19 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.AppBarConfiguration
+import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupActionBarWithNavController
+import androidx.navigation.ui.setupWithNavController
 import com.JoseJavierSanchezM.cestafamiliar.databinding.ActivityMainBinding
 
-// Actividad principal que sirve de contenedor para los fragmentos de la app
+// Actividad principal que sirve de contenedor con DrawerLayout, NavigationView y BottomNavigationView
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private lateinit var appBarConfiguration: AppBarConfiguration
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,28 +27,55 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Configurar la Toolbar como ActionBar para mostrar menús y soporte de navegación
+        // Configurar la Toolbar como ActionBar
         setSupportActionBar(binding.toolbar)
 
-        // Vincular la Toolbar con el controlador de navegación
         val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as? NavHostFragment
         val navController = navHostFragment?.navController
-        navController?.let {
-            setupActionBarWithNavController(it)
+
+        navController?.let { controller ->
+            // Configurar el AppBarConfiguration conectando los destinos principales con el DrawerLayout
+            appBarConfiguration = AppBarConfiguration(
+                setOf(R.id.homeFragment, R.id.preferencesFragment, R.id.contactoFragment),
+                binding.drawerLayout
+            )
+
+            // Vincular la Toolbar, NavigationView y BottomNavigationView con el NavController
+            setupActionBarWithNavController(controller, appBarConfiguration)
+            binding.navigationView.setupWithNavController(controller)
+            binding.bottomNavigation.setupWithNavController(controller)
+
+            // Mostrar u ocultar la Toolbar y la barra inferior según el destino
+            controller.addOnDestinationChangedListener { _, destination, _ ->
+                when (destination.id) {
+                    R.id.homeFragment, R.id.preferencesFragment, R.id.contactoFragment -> {
+                        binding.bottomNavigation.isVisible = true
+                        binding.toolbar.isVisible = true
+                    }
+                    R.id.splashFragment, R.id.loginFragment, R.id.crearCuentaFragment, R.id.loginErrorFragment -> {
+                        binding.bottomNavigation.isVisible = false
+                        binding.toolbar.isVisible = false
+                    }
+                    else -> {
+                        binding.bottomNavigation.isVisible = false
+                        binding.toolbar.isVisible = true
+                    }
+                }
+            }
         }
 
         // Ajustamos los márgenes con la barra de estado del sistema
-        ViewCompat.setOnApplyWindowInsetsListener(binding.layoutMain) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.drawerLayout) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
     }
 
-    // Redefinimos la función onSupportNavigateUp() para manejar la navegación hacia atrás
+    // Maneja la navegación superior y la apertura del menú lateral Drawer
     override fun onSupportNavigateUp(): Boolean {
         val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as? NavHostFragment
         val navController = navHostFragment?.navController
-        return navController?.navigateUp() ?: super.onSupportNavigateUp()
+        return (navController?.let { NavigationUI.navigateUp(it, appBarConfiguration) } == true) || super.onSupportNavigateUp()
     }
 }
